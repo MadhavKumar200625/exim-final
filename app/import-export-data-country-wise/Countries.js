@@ -89,7 +89,7 @@ export default function Countries() {
         className="relative group flex items-center gap-4 p-4 border border-blue-300 rounded-xl shadow hover:shadow-lg transition"
       >
         {/* Flag */}
-        <a href={country.link_main}>
+          <a href={`/country-wise/${slug}`}>
           <img
             src={country.flag}
             alt={`${country.name} import export data`}
@@ -104,7 +104,7 @@ export default function Countries() {
         {/* Info */}
         <div className="flex flex-col">
           <a
-            href={country.link_main}
+            href={`/country-wise/${slug}`}
             className="font-semibold text-lg hover:underline text-black hover:text-blue-600"
           >
             {country.name} Import Export Data
@@ -112,13 +112,13 @@ export default function Countries() {
 
           <div className="flex gap-2 mt-2">
             <a
-              href={country.link_imp}
+              href={`/country-wise-import-data/${slug}`}
               className="text-sm px-3 py-1 border border-blue-600 text-black hover:bg-blue-600 hover:text-white transition"
             >
               Import Data
             </a>
             <a
-              href={country.link_exp}
+              href={`/country-wise-export-data/${slug}`}
               className="text-sm px-3 py-1 border border-orange-500 text-black hover:bg-orange-500 hover:text-white transition"
             >
               Export Data

@@ -1,14 +1,9 @@
 import React from 'react'
 import { X } from "lucide-react";
-import Link from 'next/link';
+import { buildSearchUrl } from "@/lib/searchUrl";
 
 const ShowFilters = ({ appliedFilters }) => {
-  const baseUrl = "search"
-  const buildUrl = (filters) => {
-    return `${baseUrl}/${filters
-      .map((f) => `${f.label.replace(" ","-").toLowerCase()}-${f.value.replace(" ","_").toLowerCase()}`)
-      .join("/")}`;
-  };
+  const buildUrl = (filters) => buildSearchUrl(filters);
 
   return (
     <div className=" bg-transparent px-4 pb-4 -mt-10 ml-24">
@@ -30,7 +25,7 @@ const ShowFilters = ({ appliedFilters }) => {
 
               {/* Link instead of button */}
               <a
-                href={`/${newUrl}`}
+                href={newUrl}
                 className="hover:bg-blue-100 rounded-full p-1 transition"
               >
                 <X className="w-4 h-4" />
