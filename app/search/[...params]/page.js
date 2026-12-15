@@ -10,7 +10,7 @@ import { getSearchData } from "@/lib/getSearchData";
 import ContentImportExport from "./ContentImportExport";
 import NoDataPopup from "./NoDataPopup";
 import { buildSearchUrl } from "@/lib/searchUrl";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
 /* -------------------------------------------------
    Helpers (same logic as before)
@@ -54,7 +54,7 @@ function extractQuery(filters) {
   };
 }
 
-function isDisallowedSearchUrl(raw = []) {
+function getCanonicalSearchUrl(raw = []) {
   const normalized = raw.map((segment) => {
     let value = String(segment);
     // Route params are normally decoded by Next.js; decode again safely in
@@ -70,26 +70,39 @@ function isDisallowedSearchUrl(raw = []) {
     }
     return value.toLowerCase();
   });
-  const hasOldTypeCountryOrder =
-    normalized[0]?.split("-")[0] === "type" &&
-    normalized[1]?.split("-")[0] === "country";
-  const hasUnderscoreProduct = normalized.some(
-    (segment) => /^product[-_]/.test(segment) && segment.includes("_")
-  );
+  const allowed = new Set(["country", "type", "product", "hscode", "countryin", "port"]);
+  const filters = normalized.map((segment) => {
+    const separator = segment.indexOf("-");
+    if (separator < 1) return null;
+    const label = segment.slice(0, separator).replace(/_/g, "");
+    const value = segment.slice(separator + 1).replace(/_/g, "-");
+    if (!allowed.has(label) || !value) return null;
+    return { label, value };
+  });
 
-  return hasOldTypeCountryOrder || hasUnderscoreProduct;
+  if (filters.some((filter) => !filter)) return null;
+  const labels = filters.map((filter) => filter.label);
+  if (new Set(labels).size !== labels.length) return null;
+  if (!labels.includes("country") || !labels.includes("type")) return null;
+
+  const type = filters.find((filter) => filter.label === "type")?.value;
+  if (type !== "import" && type !== "export") return null;
+
+  return buildSearchUrl(filters);
 }
 
 
 export const generateMetadata = async ({ params }) => {
   params = await params
   const raw = params.params || [];
-  if (isDisallowedSearchUrl(raw)) {
+  const redirectTarget = getCanonicalSearchUrl(raw);
+  if (!redirectTarget) {
     return {
       title: "Page Not Found | Exim Trade Data",
       robots: { index: false, follow: false },
     };
   }
+  if (`/search/${raw.join("/")}` !== redirectTarget) permanentRedirect(redirectTarget);
 
   const applied = parseFilters(raw);
   const query = extractQuery(applied);
@@ -291,7 +304,9 @@ export const generateMetadata = async ({ params }) => {
 export default async function Page({ params }) {
   params = await params
   const raw = params.params || [];
-  if (isDisallowedSearchUrl(raw)) notFound();
+  const canonicalUrl = getCanonicalSearchUrl(raw);
+  if (!canonicalUrl) notFound();
+  if (`/search/${raw.join("/")}` !== canonicalUrl) permanentRedirect(canonicalUrl);
 
   const appliedFilters = parseFilters(raw);
   
