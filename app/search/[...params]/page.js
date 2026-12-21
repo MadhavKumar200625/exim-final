@@ -2,6 +2,7 @@
 export const revalidate = 86400;
 
 import React from "react";
+import { cache } from "react";
 import Hero from "./Hero";
 import ShowFilters from "./ShowFilters";
 import MainSection from "./MainSection";
@@ -11,6 +12,23 @@ import ContentImportExport from "./ContentImportExport";
 import NoDataPopup from "./NoDataPopup";
 import { buildSearchUrl } from "@/lib/searchUrl";
 import { notFound, permanentRedirect } from "next/navigation";
+
+// Metadata and page rendering both need the same result. React cache shares
+// the promise for identical queries during a single server render.
+const getCachedSearchData = cache((type, country, product, hscode, port, countryin) =>
+  getSearchData({ type, country, product, hscode, port, countryin })
+);
+
+function loadCachedSearchData(query) {
+  return getCachedSearchData(
+    query.type,
+    query.country,
+    query.product,
+    query.hscode,
+    query.port,
+    query.countryin
+  );
+}
 
 /* -------------------------------------------------
    Helpers (same logic as before)
@@ -263,7 +281,7 @@ export const generateMetadata = async ({ params }) => {
   let hasSearchData = false;
 
   try {
-    const result = await getSearchData(query);
+    const result = await loadCachedSearchData(query);
     hasSearchData = Array.isArray(result?.data) && result.data.length > 0;
   } catch {
     hasSearchData = false;
@@ -316,7 +334,7 @@ export default async function Page({ params }) {
   let api;
   try {
     // 🔥 Redis-backed service (you already copied this)
-    api = await getSearchData(query);
+    api = await loadCachedSearchData(query);
   } catch {
     return (
       <div className="p-10 text-center">
@@ -464,6 +482,8 @@ export default async function Page({ params }) {
           headers: {
             Authorization: `Bearer ${process.env.STRAPI_API_TOKEN}`,
           },
+          signal: AbortSignal.timeout(8000),
+          next: { revalidate: 86400 },
         }
       );
 
