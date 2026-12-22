@@ -60,8 +60,8 @@ export async function POST(req) {
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
-        user: "contact@eximtradedata.com",
-        pass: "ftbtokdaqcwrelan",
+        user: process.env.MAIL_USER,
+        pass: process.env.MAIL_PASS,
       },
     });
 
