@@ -13,6 +13,11 @@ const MainSection = ({ data, appliedFilters ,country}) => {
     appliedFilters.find((filter) => filter.label.toLowerCase() === "type")?.value?.toLowerCase() ||
     "export";
   const portFilterLabel = tradeType === "export" ? "Port of Loading" : "Port of Unloading";
+  const visiblePorts = filters.ports.filter(
+    (port) => !["null", "na", "#na", "n/a", "unknown"].includes(String(port ?? "").trim().toLowerCase())
+  );
+  const displayPort = (port) =>
+    ["null", "na", "#na", "n/a", "unknown"].includes(String(port ?? "").trim().toLowerCase()) ? "" : port;
 
   const buildUrl = (filters) => buildSearchUrl(filters);
 
@@ -87,11 +92,11 @@ const MainSection = ({ data, appliedFilters ,country}) => {
         {/* Port Filter */}
         <details open className="space-y-3">
           <summary className="cursor-pointer flex justify-between items-center text-sm font-medium text-white mb-2 tracking-wide">
-            <div>{portFilterLabel} <span className="text-white">({filters.ports.length})</span></div>
+            <div>{portFilterLabel} <span className="text-white">({visiblePorts.length})</span></div>
             <ChevronDown size={16} className="text-white" />
           </summary>
 <ul className="list-disc list-outside space-y-2 px-4 marker:text-white text-sm break-words">
-              {filters.ports.map((port, i) => (
+              {visiblePorts.map((port, i) => (
               <li key={i}>
                 <a
                   href={getFilterHref("port", port)}
@@ -152,7 +157,7 @@ const MainSection = ({ data, appliedFilters ,country}) => {
                   <td className="px-3 py-2 text-center">{row.unit}</td>
                   <td className="px-3  py-2">{row.value}</td>
                   <td className="px-3 py-2 ">{row.origin}</td>
-                  <td className="px-3 py-2">{row.port}</td>
+                  <td className="px-3 py-2">{displayPort(row.port)}</td>
                   <td className="px-3 py-2 ">
   <button
     onClick={() => setShowUnlockForm(true)}

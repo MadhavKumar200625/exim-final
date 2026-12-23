@@ -353,6 +353,10 @@ export default async function Page({ params }) {
   -------------------------------------------------- */
   const rowsRaw = Array.isArray(api?.data) ? api.data : [];
   const unique = Array.isArray(api?.unique) ? api.unique : [];
+  const isPlaceholderPort = (value) =>
+    ["null", "na", "#na", "n/a", "unknown"].includes(
+      String(value ?? "").trim().toLowerCase()
+    );
 
   const filters = {
     hsCodes: unique
@@ -380,7 +384,7 @@ export default async function Page({ params }) {
         )
       )
       .map((u) => u.split(":")[1]?.split(",")[0]?.trim())
-      .filter(Boolean),
+      .filter((port) => port && !isPlaceholderPort(port)),
   };
 
   const rows = rowsRaw.map((d) => {
@@ -399,9 +403,12 @@ export default async function Page({ params }) {
           ? s.destination_country || "-"
           : s.origin_country || "-",
       port:
-        query.type === "export"
-          ? s.Port_of_Loading || "-"
-          : s.Port_of_Unloading || "-",
+        (() => {
+          const port = query.type === "export"
+            ? s.Port_of_Loading
+            : s.Port_of_Unloading;
+          return isPlaceholderPort(port) ? "" : port || "-";
+        })(),
     };
   });
 
