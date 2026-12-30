@@ -205,7 +205,7 @@ export default function Footer() {
 
 
 
-  const [selectedCountry, setSelectedCountry] = useState("Vietnam");
+  const [selectedCountry, setSelectedCountry] = useState("India");
 const [showCodes, setShowCodes] = useState(false);
 const [searchCode, setSearchCode] = useState("");
 

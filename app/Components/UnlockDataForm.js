@@ -184,7 +184,13 @@ const countryCodes = {
   Zimbabwe: { code: "+263", flag: "https://flagcdn.com/w40/zw.png" },
 };
 
-export default function UnlockDataForm({ isOpen, onClose, country }) {
+export default function UnlockDataForm({
+  isOpen,
+  onClose,
+  country,
+  apiEndpoint = "/api/unlock-data",
+  formTitle = "Unlock Full Data",
+}) {
   const [countryCode, setCountryCode] = useState("+84");
   const [showCodeDropdown, setShowCodeDropdown] = useState(false);
   const [errors, setErrors] = useState({});
@@ -273,7 +279,7 @@ export default function UnlockDataForm({ isOpen, onClose, country }) {
 
     setLoading(true);
     try {
-      const res = await fetch("/api/unlock-data", {
+      const res = await fetch(apiEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(form),
@@ -287,8 +293,8 @@ export default function UnlockDataForm({ isOpen, onClose, country }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-      <div className="bg-white w-full max-w-3xl rounded-2xl shadow-xl p-6 relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-3 backdrop-blur-sm sm:p-6">
+      <div className="relative max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-4 shadow-xl sm:max-h-[calc(100dvh-3rem)] sm:p-6">
         {/* Close */}
         <button
           onClick={onClose}
@@ -298,7 +304,7 @@ export default function UnlockDataForm({ isOpen, onClose, country }) {
         </button>
 
         <h2 className="text-2xl font-semibold text-center mb-6">
-          Unlock Full Data
+          {formTitle}
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">

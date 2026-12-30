@@ -72,6 +72,35 @@ function extractQuery(filters) {
   };
 }
 
+const LOREM_PREVIEW = "Lorem ipsum dolor sit amet consectetur adipiscing elit ";
+
+function makeNamePreview(name) {
+  const value = typeof name === "string" ? name : "";
+  if (!value.trim() || value.trim() === "-") {
+    return { value: "-", locked: false };
+  }
+
+  // Replace the real name before it is passed to the client. Keep the same
+  // number of Unicode characters so the preview has a similar visual length.
+  const characterCount = Array.from(value).length;
+  const lorem = LOREM_PREVIEW.repeat(Math.ceil(characterCount / LOREM_PREVIEW.length));
+  return { value: Array.from(lorem).slice(0, characterCount).join(""), locked: true };
+}
+
+function roundTradeNumber(value) {
+  if (value === null || value === undefined || value === "") return "-";
+  const textValue = String(value).trim();
+  if (!textValue) return "-";
+  const numericValue = typeof value === "number"
+    ? value
+    : Number(textValue.replace(/,/g, ""));
+  if (!Number.isFinite(numericValue)) return value;
+
+  return (Math.round(numericValue / 10) * 10).toLocaleString("en-US", {
+    maximumFractionDigits: 0,
+  });
+}
+
 function getCanonicalSearchUrl(raw = []) {
   const normalized = raw.map((segment) => {
     let value = String(segment);
@@ -389,15 +418,18 @@ export default async function Page({ params }) {
 
   const rows = rowsRaw.map((d) => {
     const s = d?._source || {};
+    const namePreview = makeNamePreview(
+      query.type === "export" ? s.exporter : s.importer
+    );
     return {
       date: s.date || "-",
       hsCode: s.hs_code || "-",
       product: s.Product_Description || "-",
-      exporter:
-        query.type === "export" ? s.exporter || "-" : s.importer || "-",
-      qty: s.quantity || "-",
+      exporter: namePreview.value,
+      nameLocked: namePreview.locked,
+      qty: roundTradeNumber(s.quantity),
       unit: s.unit || "-",
-      value: s.total_value_usd || "-",
+      value: roundTradeNumber(s.total_value_usd),
       origin:
         query.type === "export"
           ? s.destination_country || "-"

@@ -10,13 +10,20 @@ export async function POST(request) {
     return NextResponse.json({ error: "Invalid search request" }, { status: 400 });
   }
 
-  const { type, country, product = "", hscode = "" } = query || {};
+  const {
+    type,
+    country,
+    product = "",
+    hscode = "",
+    countryin = "",
+    port = "",
+  } = query || {};
   if (!country || !["import", "export"].includes(type)) {
     return NextResponse.json({ error: "Invalid search request" }, { status: 400 });
   }
 
   try {
-    const result = await getSearchData({ type, country, product, hscode });
+    const result = await getSearchData({ type, country, product, hscode, countryin, port });
     return NextResponse.json({
       available: Array.isArray(result?.data) && result.data.length > 0,
     });

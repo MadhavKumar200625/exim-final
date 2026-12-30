@@ -1,7 +1,7 @@
 "use client"
 import React from "react";
 import { useState } from "react";
-import { ChevronDown } from "lucide-react"; // <-- Import Lucide icon
+import { ChevronDown, LockKeyhole } from "lucide-react";
 import UnlockDataForm from "@/app/Components/UnlockDataForm";
 import { buildSearchUrl } from "@/lib/searchUrl";
 
@@ -111,7 +111,7 @@ const MainSection = ({ data, appliedFilters ,country}) => {
       </aside>
 
       {/* Right Table */}
-      <div className="col-span-10 bg-white shadow-md rounded-2xl p-6">
+      <div id="trade-data-results" className="col-span-1 min-w-0 scroll-mt-24 rounded-2xl bg-white p-4 shadow-md sm:p-6 md:col-span-10">
         <h3 className="text-xl font-semibold text-black mb-4">Trade Data</h3>
 
 <div className="overflow-x-auto rounded-lg border border-gray-200">
@@ -124,7 +124,7 @@ const MainSection = ({ data, appliedFilters ,country}) => {
                     className={`px-3 py-2 border-b text-left font-medium 
                     ${head.toLowerCase() === "date" ? "w-24" : ""} 
                     ${head.toLowerCase() === "hs code" ? "w-26" : ""} 
-                    ${head.toLowerCase() === "exporter" ? "w-26" : ""} 
+                    ${head.toLowerCase() === "exporter" ? "w-40 sm:w-60" : ""}
                     ${head.toLowerCase() === "quantity" ? "w-26" : ""} 
                     ${head.toLowerCase() === "unit" ? "w-14" : ""} 
                     ${head.toLowerCase() === "value" ? "w-24" : ""} 
@@ -152,7 +152,29 @@ const MainSection = ({ data, appliedFilters ,country}) => {
   {row.product}
 </p>
                   </td>
-                  <td className="px-3 py-2">{row.exporter}</td>
+                  <td className="px-3 py-2 min-w-[150px] sm:min-w-[230px]">
+                    {row.nameLocked ? (
+                      <button
+                        type="button"
+                        onClick={() => setShowUnlockForm(true)}
+                        aria-label="Unlock the full importer or exporter name"
+                        className="group flex w-full flex-col items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left transition hover:border-blue-300 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-1 sm:flex-row sm:items-center sm:gap-3"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="block min-w-0 flex-1 select-none overflow-hidden text-ellipsis whitespace-nowrap text-sm font-medium tracking-wide text-slate-700 blur-[3px] transition duration-200 group-hover:blur-[4px]"
+                        >
+                          {row.exporter}
+                        </span>
+                        <span className="inline-flex w-full shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-md bg-blue-600 px-2.5 py-2 text-xs font-semibold text-white transition group-hover:bg-blue-700 sm:w-auto">
+                          <LockKeyhole size={13} aria-hidden="true" />
+                          Reveal name
+                        </span>
+                      </button>
+                    ) : (
+                      row.exporter
+                    )}
+                  </td>
                   <td className="px-3 py-2 text-center">{row.qty}</td>
                   <td className="px-3 py-2 text-center">{row.unit}</td>
                   <td className="px-3  py-2">{row.value}</td>
