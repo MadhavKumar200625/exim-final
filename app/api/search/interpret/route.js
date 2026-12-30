@@ -133,7 +133,9 @@ async function checkRateLimit(ip) {
 
 async function verifyHumanToken(token, ip, hostname) {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  if (!secret || typeof token !== "string" || token.length > 2048) return false;
+  if (!secret || typeof token !== "string" || token.length > 2048) {
+    return { valid: false, errorCodes: ["missing_or_invalid_token"] };
+  }
 
   const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
@@ -141,14 +143,25 @@ async function verifyHumanToken(token, ip, hostname) {
     body: JSON.stringify({ secret, response: token, remoteip: ip }),
     signal: AbortSignal.timeout(8000),
   });
-  if (!response.ok) return false;
+  if (!response.ok) return { valid: false, errorCodes: [`siteverify_http_${response.status}`] };
   const result = await response.json();
+  const errorCodes = Array.isArray(result["error-codes"])
+    ? result["error-codes"].filter((code) => typeof code === "string").slice(0, 8)
+    : [];
   const isLocalTestPair =
     process.env.NODE_ENV !== "production" &&
     process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY === turnstileTestSiteKey &&
     secret === turnstileTestSecretKey;
-  if (isLocalTestPair) return result.success === true && result.hostname === "example.com";
-  return result.success === true && result.action === "trade_search" && result.hostname === hostname;
+  const valid = isLocalTestPair
+    ? result.success === true && result.hostname === "example.com"
+    : result.success === true && result.action === "trade_search" && result.hostname === hostname;
+
+  return {
+    valid,
+    errorCodes,
+    hostname: typeof result.hostname === "string" ? result.hostname : undefined,
+    action: typeof result.action === "string" ? result.action : undefined,
+  };
 }
 
 function normalizeInterpretation(parsed) {
@@ -219,7 +232,10 @@ export async function POST(request) {
   if (process.env.NODE_ENV === "production" && !process.env.SITE_ORIGIN) {
     return NextResponse.json({ error: "AI search security is not configured." }, { status: 503 });
   }
-  const expectedOrigin = process.env.SITE_ORIGIN || request.nextUrl.origin;
+  const expectedOrigin =
+    process.env.NODE_ENV === "production"
+      ? process.env.SITE_ORIGIN
+      : request.nextUrl.origin;
   const requestOrigin = request.headers.get("origin");
   const fetchSite = request.headers.get("sec-fetch-site");
   const contentType = request.headers.get("content-type") || "";
@@ -296,9 +312,16 @@ export async function POST(request) {
   const startedAt = Date.now();
   try {
     const hostname = new URL(expectedOrigin).hostname;
-    const verified = await verifyHumanToken(body?.turnstileToken, ip, hostname);
-    if (!verified) {
-      writeSearchLog("error", { stage: modelStage, diagnostic: "turnstile_rejected" });
+    const verification = await verifyHumanToken(body?.turnstileToken, ip, hostname);
+    if (!verification.valid) {
+      writeSearchLog("error", {
+        stage: modelStage,
+        diagnostic: "turnstile_rejected",
+        errorCodes: verification.errorCodes,
+        verifiedHostname: verification.hostname,
+        verifiedAction: verification.action,
+        expectedHostname: hostname,
+      });
       return NextResponse.json({ error: "Security verification failed. Please try again." }, { status: 403 });
     }
 

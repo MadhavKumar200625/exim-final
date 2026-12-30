@@ -50,13 +50,14 @@ const [port, setPort] = useState(defaults.port || "");
 const [naturalQuery, setNaturalQuery] = useState("");
 const [isInterpreting, setIsInterpreting] = useState(false);
 const [turnstileReady, setTurnstileReady] = useState(false);
+const [turnstileConfigLoading, setTurnstileConfigLoading] = useState(true);
+const [turnstileSiteKey, setTurnstileSiteKey] = useState("");
 const [showReview, setShowReview] = useState(false);
 const [reviewFilters, setReviewFilters] = useState({});
 const [reviewConfidence, setReviewConfidence] = useState(0);
 const turnstileContainerRef = useRef(null);
 const turnstileWidgetRef = useRef(null);
 const turnstileResolverRef = useRef(null);
-const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 const [error, setError] = useState("");
 const [isSearching, setIsSearching] = useState(false);
@@ -101,6 +102,26 @@ const [unlockFormType, setUnlockFormType] = useState("ai");
     } catch {
       // Storage may be disabled; the current page can still show the form.
     }
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/search/turnstile-config", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Turnstile configuration could not be loaded.");
+        const config = await response.json();
+        if (active) setTurnstileSiteKey(typeof config.siteKey === "string" ? config.siteKey : "");
+      })
+      .catch(() => {
+        if (active) setTurnstileSiteKey("");
+      })
+      .finally(() => {
+        if (active) setTurnstileConfigLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   if (isBot) {
@@ -450,11 +471,17 @@ const [unlockFormType, setUnlockFormType] = useState("ai");
                 className="min-h-12 min-w-48 rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white shadow-md shadow-blue-200 transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60 sm:mb-1"
               >
                 {isInterpreting ? <LoaderCircle className="mr-2 inline h-4 w-4 animate-spin" aria-hidden="true" /> : <Sparkles className="mr-2 inline h-4 w-4" aria-hidden="true" />}
-                {isInterpreting ? "Understanding search..." : turnstileReady ? "Interpret and search" : "Loading security check..."}
+                {isInterpreting
+                  ? "Understanding search..."
+                  : turnstileReady
+                    ? "Interpret and search"
+                    : turnstileConfigLoading || turnstileSiteKey
+                      ? "Loading security check..."
+                      : "Security check unavailable"}
               </button>
             </div>
             {turnstileSiteKey && <div ref={turnstileContainerRef} className="mt-2 min-h-0" aria-live="polite" />}
-            {!turnstileSiteKey && <p className="mt-3 text-sm text-amber-700">AI search will be available after security verification is configured.</p>}
+            {!turnstileConfigLoading && !turnstileSiteKey && <p className="mt-3 text-sm text-amber-700">AI search security could not be loaded. Please refresh or contact support.</p>}
             {turnstileSiteKey && (
               <Script
                 src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
@@ -463,6 +490,7 @@ const [unlockFormType, setUnlockFormType] = useState("ai");
               />
             )}
           </form>
+          {error && <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
         </section>
 
         <details className="group border-t border-slate-100">
@@ -565,7 +593,6 @@ const [unlockFormType, setUnlockFormType] = useState("ai");
           </button>
         </div>
 
-        {error && <p role="alert" className="text-red-500 text-center mt-2">{error}</p>}
           </div>
         </details>
       </div>
