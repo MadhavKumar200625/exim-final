@@ -2,6 +2,7 @@ import BlogBrowser from "./BlogBrowser";
 import { getBlogs } from "@/lib/blogs";
 
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 
 export const metadata = {
   title: "Trade Data Blog | Import Export Insights and Guides",
@@ -13,24 +14,23 @@ export default async function BlogsPage() {
   const blogs = await getBlogs();
 
   return (
-    <main className="min-h-screen bg-white pt-16">
-      <header className="relative overflow-hidden border-b border-slate-200 bg-[#f1f6fa]">
-        <div className="mx-auto grid max-w-6xl items-end gap-8 px-5 py-12 sm:py-16 md:grid-cols-[1fr_auto]">
-          <div className="max-w-3xl">
-            <div className="mb-5 flex items-center gap-3">
-              <span className="h-0.5 w-9 bg-[#ff7a18]" />
-              <p className="text-xs font-bold uppercase text-[#005b9a]">Exim Trade Data Journal</p>
+    <main className="min-h-screen bg-[#fbfcfd] pt-16">
+      <header className="relative isolate overflow-hidden border-b border-slate-200 bg-[#f1f6fa] text-slate-900">
+        <div aria-hidden="true" className="absolute -right-28 -top-40 -z-10 h-[34rem] w-[34rem] rounded-full border border-[#005b9a]/10 shadow-[0_0_0_70px_rgba(0,91,154,0.025),0_0_0_140px_rgba(0,91,154,0.02)]" />
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:py-24">
+          <div className="max-w-4xl">
+            <div className="mb-6 flex items-center gap-3 text-xs font-bold uppercase tracking-[0.2em] text-[#005b9a]">
+              <span className="h-px w-9 bg-[#ff7a18]" /> Exim Trade Data Journal
             </div>
-            <h1 className="text-4xl font-semibold leading-tight text-slate-950 sm:text-5xl">
-              Trade Data Blog: Guides and Market Insights
+            <h1 className="max-w-3xl text-4xl font-semibold leading-[1.08] tracking-tight sm:text-6xl">
+              Trade insights for your <span className="text-[#005b9a]">next move.</span>
             </h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-              Practical guides for exporters, importers and analysts. Learn how to read customs shipment data, find overseas buyers, understand HS codes and follow market trends.
-            </p>
-          </div>
-          <div className="hidden border-l border-slate-300 pl-6 md:block">
-            <p className="text-3xl font-semibold text-slate-900">{String(blogs.length).padStart(2, "0")}</p>
-            <p className="mt-1 text-xs font-semibold uppercase text-slate-500">Published articles</p>
+            <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+              <p className="max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
+                Practical guides, market trends and trade data expertise for exporters, importers and analysts.
+              </p>
+              <p className="shrink-0 text-sm text-slate-500"><span className="mr-2 text-2xl font-semibold text-slate-900">{String(blogs.length).padStart(2, "0")}</span> published articles</p>
+            </div>
           </div>
         </div>
       </header>

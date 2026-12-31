@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getBlogBySlug } from "@/lib/blogs";
 
 export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
 
 const FALLBACK_COVER = "/global-trade-database/access-the-global-trade-database-of-over-200-countries.webp";
 
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }) {
   }
 
   return {
-    title: `${blog.title} | Exim Trade Data`,
+    title: `${blog.metaTitle || blog.title} | Exim Trade Data`,
     description: blog.excerpt,
     alternates: { canonical: `https://eximtradedata.com/blogs/${blog.slug}` },
   };
@@ -47,11 +48,11 @@ export default async function BlogArticlePage({ params }) {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50 pt-20">
+    <main className="min-h-screen bg-[#fbfcfd] pt-16">
       <article>
-        <header className="border-b border-slate-200 bg-gradient-to-br from-[#f1f6fa] via-white to-[#eaf3f9]">
-          <div className="mx-auto max-w-7xl px-5 pb-10 pt-7 sm:px-8 sm:pb-16 sm:pt-9">
-            <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-sm">
+        <header className="border-b border-slate-200 bg-gradient-to-br from-[#f1f6fa] via-white to-[#eaf3f9] text-slate-900">
+          <div className="mx-auto max-w-7xl px-5 pb-12 pt-7 sm:px-8 sm:pb-16 sm:pt-9">
+            <nav aria-label="Breadcrumb" className="mb-10 flex items-center gap-2 text-sm text-slate-500">
               <Link href="/blogs" className="inline-flex items-center gap-2 font-semibold text-[#005b9a] transition hover:text-[#ff7a18]">
                 <ArrowLeft aria-hidden="true" size={16} />
                 <span>Journal</span>
@@ -64,10 +65,10 @@ export default async function BlogArticlePage({ params }) {
               <div>
                 <div className="mb-4 flex items-center gap-3">
                   <span className="h-0.5 w-8 bg-[#ff7a18]" />
-                  <p className="text-xs font-bold uppercase text-[#005b9a]">{blog.category}</p>
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#005b9a]">{blog.category}</p>
                 </div>
                 <h1
-                  className="max-w-2xl text-3xl font-semibold leading-tight text-slate-950 sm:text-4xl lg:text-[2.75rem]"
+                  className="max-w-2xl text-3xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-4xl lg:text-[2.75rem]"
                   dangerouslySetInnerHTML={{ __html: blog.titleHtml || blog.title }}
                 />
                 {blog.excerptHtml && (
@@ -87,14 +88,14 @@ export default async function BlogArticlePage({ params }) {
                     <Clock3 aria-hidden="true" size={16} className="text-[#0067b8]" />
                     {estimateReadingMinutes(blog.content)} min read
                   </span>
+                  {blog.author && <span>By {blog.author}</span>}
                 </div>
               </div>
 
               <div className="relative overflow-hidden rounded-2xl border border-[#d5e2ec] bg-[#e5eff7] shadow-lg shadow-slate-900/10">
-                <div className="absolute inset-x-0 top-0 z-10 h-1 bg-[#ff7a18]" />
                 <img
                   src={blog.coverImage || FALLBACK_COVER}
-                  alt={blog.coverImage ? blog.title : "Trade data research and analytics"}
+                  alt={blog.coverImage ? (blog.coverImageAlt || blog.title) : "Trade data research and analytics"}
                   className={`aspect-4/3 w-full object-cover ${blog.coverImage ? "" : "p-4 sm:p-7"}`}
                 />
               </div>
@@ -102,13 +103,9 @@ export default async function BlogArticlePage({ params }) {
           </div>
         </header>
 
-        <div className="mx-auto my-8 max-w-4xl rounded-2xl border border-slate-200 bg-white px-5 py-8 shadow-sm sm:my-12 sm:px-10 sm:py-10">
-          <div className="mb-8 flex items-center gap-3 text-xs font-bold uppercase text-[#005b9a]">
-            <span className="h-2 w-2 bg-[#ff7a18]" />
-            <span>Article</span>
-          </div>
+        <div className="mx-auto my-8 max-w-4xl px-5 py-8 sm:my-12 sm:px-8 sm:py-10">
           <div
-            className="blog-article-content text-base leading-8 text-slate-700 sm:text-[17px] sm:leading-8"
+            className="blog-article-content rounded-2xl border border-slate-200 bg-white px-6 py-8 text-base leading-8 text-slate-700 shadow-[0_10px_40px_rgba(16,43,64,0.05)] sm:px-12 sm:py-12 sm:text-[17px] sm:leading-8"
             dangerouslySetInnerHTML={{
               __html: blog.contentHtml || (blog.contentParagraphsHtml || blog.content).join(""),
             }}

@@ -299,8 +299,8 @@ export async function POST(request) {
   }
   if (
     process.env.NODE_ENV === "production" &&
-    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY === turnstileTestSiteKey &&
-    process.env.TURNSTILE_SECRET_KEY === turnstileTestSecretKey
+    (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY === turnstileTestSiteKey ||
+      process.env.TURNSTILE_SECRET_KEY === turnstileTestSecretKey)
   ) {
     return NextResponse.json(
       { error: "Production AI search cannot use Turnstile test keys." },
